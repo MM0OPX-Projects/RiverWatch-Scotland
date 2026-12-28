@@ -65,7 +65,7 @@
 </section>
 
 </div>
-<footer class="credits">RiverWatch Scotland v0.27. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
+<footer class="credits">RiverWatch Scotland v0.28. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
 </div>
 <script>
 const SEPA_PROXY='https://riverwatch-sepa-proxy.colinhotrod.workers.dev';
@@ -370,8 +370,7 @@ function renderMethods(a,prediction){
 }
 window.RiverWatchLogic={predictRiverRise,scoreTrout,scoreSalmon,methodScore,clarityRank,troutSettled};
 const chartView={zoom:1,start:0},chartPointers=new Map();let chartGesture=null;
-let cursorX=null,holdTimer=null,inspectionPointer=null;
-const holdDelay=450,moveTolerance=8;
+let cursorX=null,inspectionPointer=null,inspectionFrame=null;
 const dateReading=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London',timeZoneName:'short'});
 function nearestReading(data,time){
  let lo=0,hi=data.length-1;
@@ -460,39 +459,41 @@ function zoomChart(factor,position=.5){
  cursorX=null;
  drawChart(activeChartData());
 }
-function cancelHold(){clearTimeout(holdTimer);holdTimer=null}
 function stopInspection(){
- inspectionPointer=null;cursorX=null;
+ if(inspectionFrame!==null)cancelAnimationFrame(inspectionFrame);
+ inspectionFrame=null;
+ inspectionPointer=null;
+ cursorX=null;
  chart.classList.remove('chartInspecting');
+}
+function moveReadingCursor(x){
+ cursorX=x;
+ if(inspectionFrame!==null)return;
+ inspectionFrame=requestAnimationFrame(()=>{
+  inspectionFrame=null;
+  drawChart(activeChartData());
+ });
 }
 chart.onpointerdown=e=>{
  if(e.button!==0)return;
- cancelHold();
  chart.setPointerCapture(e.pointerId);
  chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  chart.classList.add('chartZoomed');
  beginChartGesture();
  if(chartPointers.size>1){stopInspection();drawChart(activeChartData());return;}
- if(e.pointerType==='mouse')return;
- const id=e.pointerId;
- holdTimer=setTimeout(()=>{
-  if(chartPointers.size!==1||!chartPointers.has(id)||!activeChartData().length)return;
-  inspectionPointer=id;
-  cursorX=chartPointers.get(id).x;
-  chart.classList.add('chartInspecting');
-  drawChart(activeChartData());
- },holdDelay);
+ if(e.pointerType==='mouse'||!activeChartData().length)return;
+ inspectionPointer=e.pointerId;
+ cursorX=e.clientX;
+ chart.classList.add('chartInspecting');
+ drawChart(activeChartData());
 };
 chart.onpointermove=e=>{
  if(!chartPointers.has(e.pointerId)){
   if(e.pointerType==='mouse'&&activeChartData().length){cursorX=e.clientX;drawChart(activeChartData());}
   return;
  }
- const prior=chartPointers.get(e.pointerId);
- const origin=prior.origin||prior;
- chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,origin});
- if(Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>moveTolerance)cancelHold();
- if(inspectionPointer===e.pointerId){cursorX=e.clientX;drawChart(activeChartData());return;}
+ chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(inspectionPointer===e.pointerId){moveReadingCursor(e.clientX);return;}
  const points=[...chartPointers.values()];
  if(points.length>=2){
   const [a,b]=points,mid=(a.x+b.x)/2;
@@ -510,8 +511,13 @@ chart.onpointermove=e=>{
 };
 function endChartPointer(e){
  if(!chartPointers.delete(e.pointerId))return;
- cancelHold();
- if(inspectionPointer===e.pointerId)stopInspection();
+ if(inspectionPointer===e.pointerId){
+  if(e.type==='pointerup'){
+   inspectionPointer=null;
+   cursorX=e.clientX;
+   chart.classList.remove('chartInspecting');
+  }else stopInspection();
+ }
  if(chartPointers.size)beginChartGesture();
  else{
   chartGesture=null;chart.classList.remove('chartZoomed');
@@ -520,7 +526,7 @@ function endChartPointer(e){
  drawChart(activeChartData());
 }
 chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=endChartPointer;
-chart.onpointerleave=()=>{if(!chartPointers.size&&cursorX!==null){stopInspection();drawChart(activeChartData());}};
+chart.onpointerleave=e=>{if(e.pointerType==='mouse'&&!chartPointers.size&&cursorX!==null){stopInspection();drawChart(activeChartData());}};
 chart.oncontextmenu=e=>{if(inspectionPointer!==null||chartPointers.size)e.preventDefault();};
 chart.ondblclick=()=>resetChartZoom();
 chart.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomChart(e.deltaY<0?1.25:.8,chartFraction(e.clientX));},{passive:false});
