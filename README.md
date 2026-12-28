@@ -64,7 +64,7 @@ Expected-rise and fishing recommendations are experimental estimates based on st
 ## Files
 
 - `index.html` - browser-based HTML version of RiverWatch Scotland.
-- `apk/RiverWatch-Scotland-v0.28-debug.apk` - current Android debug APK build (Android 6 or newer).
+- `apk/RiverWatch-Scotland-v0.29-debug.apk` - current Android debug APK build (Android 6 or newer).
 - `docs/WEATHER_ACCURACY_AUDIT.md` - rainfall and Almondell prediction audit notes.
 - Older APK builds are kept in `apk/` for reference.
 
@@ -72,7 +72,7 @@ Expected-rise and fishing recommendations are experimental estimates based on st
 
 This APK is not Play Store verified. Android will warn you because it is a manually installed debug APK.
 
-1. Download `apk/RiverWatch-Scotland-v0.28-debug.apk` from this repository.
+1. Download `apk/RiverWatch-Scotland-v0.29-debug.apk` from this repository.
 2. Open the downloaded APK on your Android device.
 3. If Android blocks the install, choose the option to allow installs from that source, usually your browser or file manager.
 4. Confirm the install.

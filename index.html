@@ -19,6 +19,9 @@
 .chartReading{min-height:1.5em;color:var(--text);font-weight:750;font-variant-numeric:tabular-nums;margin-top:5px}
 #levelChart.chartInspecting{cursor:crosshair}
 .chartControls{flex-wrap:wrap}
+.stationTools{grid-column:1/-1}.stationTools summary{cursor:pointer;font-weight:800}
+.stationTools form{display:grid;gap:8px;max-width:360px}.stationTools button{margin:4px;box-shadow:none}
+.stationTools li{margin-bottom:5px}
 .tabs button[hidden]{display:none}.resetZoom{background:rgba(255,202,40,.16)!important;color:#ffe078}
 .riseForecast .val{font-size:1.35rem}.riseMeta{display:flex;justify-content:space-between;gap:10px;margin-top:5px;color:var(--muted);font-size:.82rem;font-weight:800}.riseReason{margin-top:6px;color:var(--muted);font-size:.78rem;line-height:1.35}.confidence{font-weight:950}.confidence.high{color:var(--good)}.confidence.medium{color:var(--ok)}.confidence.low{color:var(--warn)}
 @media(max-width:480px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs .resetZoom{grid-column:1/-1}}
@@ -65,7 +68,7 @@
 </section>
 
 </div>
-<footer class="credits">RiverWatch Scotland v0.28. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
+<footer class="credits">RiverWatch Scotland v0.29. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
 </div>
 <script>
 const SEPA_PROXY='https://riverwatch-sepa-proxy.colinhotrod.workers.dev';
@@ -228,6 +231,7 @@ function handleRiverSearch(){
   if(target&&target!==currentRiver) selectRiver(target);
 }
 function resetLivePanels(station){
+  resetPersonalTools();
   riverData=[]; monthData=[]; chartHistory=[]; weatherData=null; rainfallData=null; currentWeatherTarget=null; currentRisePrediction=null;
   setChartPeriod('5d',false);
   $('level').innerHTML='-- <small>m</small>'; $('pressure').textContent='--'; $('currentWeather').textContent='--'; $('rain24').innerHTML='-- <small>mm</small>'; 
@@ -283,6 +287,7 @@ async function load(forceRefresh=false){
   weatherData=w; rainfallData=rainfall;
   if(levelError){renderLevelUnavailable(levelError, station); return;}
   monthData=levels.data; riverData=fiveDaysFrom(monthData); render(levels.message);
+  updatePersonalAlert();
 }
 function renderLevelUnavailable(err,station){
   riverData=[]; monthData=[]; $('level').innerHTML='-- <small>m</small>'; ['3','6','12','24'].forEach(h=>setVal('change'+h,'--','')); $('trendPill').className='pill warn'; $('trendPill').textContent='SEPA unavailable'; $('levelStatus').innerHTML=`SEPA level data is unavailable in the app. Open the SEPA page for ${station.name}.`; if(weatherData)renderWeather(null); setScore('trout',0); setScore('salmon',0); $('troutScore').textContent='--'; $('salmonScore').textContent='--'; $('troutStatus').textContent='Check SEPA'; $('salmonStatus').textContent='Check SEPA'; $('troutSummary').textContent='Live SEPA level data is needed for a fishing recommendation.'; $('salmonSummary').textContent='Live SEPA level data is needed for a fishing recommendation.'; ['tgFlyNow','tgFly24','tgFly48','tgSpinNow','tgSpin24','tgSpin48','tgBaitNow','tgBait24','tgBait48','ssFlyNow','ssFly24','ssFly48','ssSpinNow','ssSpin24','ssSpin48','ssBaitNow','ssBait24','ssBait48'].forEach(id=>{const el=$(id); if(el){el.textContent='Check'; el.className='methodSignal warn';}}); ['tgFlyWhy','tgSpinWhy','tgBaitWhy','ssFlyWhy','ssSpinWhy','ssBaitWhy'].forEach(id=>{const el=$(id); if(el)el.textContent='Use the SEPA page button for the selected station.';}); drawChart([]);
@@ -543,6 +548,137 @@ for(const [id,period] of Object.entries(chartTabs)){
  $(id).onclick=()=>{setChartPeriod(period);if(historyRanges[period])loadChartHistory(period);};
 }
 $('riverSearch').oninput=handleRiverSearch;$('riverSelect').onchange=e=>{if(e.target.value)selectRiver(e.target.value);};
+document.querySelector('.chartCard').insertAdjacentHTML('afterend', `
+ <section class="card stationTools">
+  <details><summary>Water clarity log</summary>
+   <button data-clarity="Clear">Clear</button><button data-clarity="Coloured">Coloured</button><button data-clarity="Dirty">Dirty</button>
+   <p id="clarityStatus" role="status"></p><ul id="clarityLog"></ul>
+  </details>
+  <hr>
+  <details><summary>Typical seasonal level</summary>
+   <button id="compareSeason">Compare with last year</button><p id="seasonStatus" role="status"></p>
+  </details>
+  <hr>
+  <details><summary id="alertHeading">My river alert</summary>
+   <form id="alertForm">
+    <label>At or below (m)<input name="height" type="number" min="0" step=".001" required value=".300"></label>
+    <label>Steady or falling for (hours)<input name="hours" type="number" min="1" max="48" step="1" required value="12"></label>
+    <div><button>Save alert</button><button type="button" id="clearAlert">Remove</button></div>
+   </form>
+   <p id="alertStatus" role="status"></p>
+  </details>
+ </section>`);
+const alertForm=$('alertForm');
+const logDate=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'});
+function toolKey(kind){return 'riverwatch:'+kind+':'+currentStation?.id;}
+function getTool(kind){
+ try{return JSON.parse(localStorage.getItem(toolKey(kind)));}catch(e){return null;}
+}
+function saveTool(kind,value){
+ try{localStorage.setItem(toolKey(kind),JSON.stringify(value));return true;}catch(e){return false;}
+}
+function showClarity(){
+ const entries=getTool('clarity')||[];
+ $('clarityLog').replaceChildren(...entries.map(entry=>{
+  const row=document.createElement('li');
+  row.textContent=logDate.format(entry.time)+' · '+entry.clarity+' · '+(entry.level===null?'No recent gauge reading':fmt(entry.level)+' m (gauge '+logDate.format(entry.gaugeTime)+')');
+  return row;
+ }));
+ if(!entries.length)$('clarityStatus').textContent='No observations yet.';
+}
+for(const button of document.querySelectorAll('[data-clarity]')){
+ button.onclick=()=>{
+  if(!currentStation)return;
+  const time=Date.now(),reading=latest(),age=reading?time-Number(reading.t):Infinity;
+  const recent=age>=0&&age<=2*3600e3,entries=getTool('clarity')||[];
+  entries.unshift({time,clarity:button.dataset.clarity,level:recent?reading.v:null,gaugeTime:recent?Number(reading.t):null});
+  if(saveTool('clarity',entries)){showClarity();$('clarityStatus').textContent=button.dataset.clarity+' saved.';}
+  else $('clarityStatus').textContent='Could not save on this device.';
+ };
+}
+function compareSeason(data,reading){
+ const day=86400e3,prior=new Date(+reading.t);
+ prior.setUTCFullYear(prior.getUTCFullYear()-1);
+ const days=new Map();
+ for(const point of data){
+  if(Math.abs(+point.t-Number(prior))>21*day)continue;
+  const key=Math.floor(+point.t/day);
+  if(!days.has(key))days.set(key,[]);
+  days.get(key).push(point.v);
+ }
+ const medians=[...days.values()].filter(values=>values.length>=72).map(values=>quantile(values,.5));
+ if(medians.length<14)return 'Too few comparable days from last year ('+medians.length+').';
+ const low=quantile(medians,.25),high=quantile(medians,.75);
+ const label=reading.v<low?'Low':reading.v>high?'High':'Typical';
+ return label+' at '+fmt(reading.v)+' m. Typical range '+fmt(low)+'–'+fmt(high)+' m across '+medians.length+' comparable days last year.';
+}
+$('compareSeason').onclick=async()=>{
+ const station=currentStation,seq=loadSeq,reading=latest();
+ if(!station||!reading||Date.now()-Number(reading.t)>4*3600e3){
+  $('seasonStatus').textContent='Fresh gauge reading unavailable.';return;
+ }
+ $('compareSeason').disabled=true;$('seasonStatus').textContent='Loading seasonal history...';
+ try{
+  const key=stationCacheKey(station.id,'P365D');
+  if(!pendingHistory.has(key))
+   pendingHistory.set(key,fetchStationLevels(station,false,'P365D').finally(()=>pendingHistory.delete(key)));
+  const result=await pendingHistory.get(key);
+  if(seq===loadSeq)$('seasonStatus').textContent=compareSeason(result.data,reading);
+ }catch(e){if(seq===loadSeq)$('seasonStatus').textContent='Seasonal history unavailable. Try again.';}
+ finally{if(seq===loadSeq)$('compareSeason').disabled=false;}
+};
+function alertMatches(rule,data,now){
+ const hour=3600e3,last=data[data.length-1];
+ if(!last||now-Number(last.t)>hour||+last.t>now)return null;
+ const start=+last.t-rule.hours*hour,points=data.filter(p=>+p.t>=start);
+ if(!points.length||+points[0].t-start>20*60000||points.some((p,i)=>i&&p.t-points[i-1].t>30*60000))return null;
+ let low=points[0].v;
+ for(const p of points){
+  if(p.v>rule.height||p.v-low>.0100001)return false;
+  low=Math.min(low,p.v);
+ }
+ return true;
+}
+function updatePersonalAlert(data=riverData){
+ const rule=getTool('alert');
+ $('clearAlert').hidden=!rule;
+ $('alertHeading').textContent='My river alert';
+ $('alertStatus').style.color='';
+ if(!rule){$('alertStatus').textContent='No alert set.';return;}
+ const met=alertMatches(rule,data,Date.now());
+ if(met)$('alertHeading').textContent='My river alert · Target met';
+ $('alertStatus').textContent=met===null?'Waiting for enough fresh readings.':met?'Alert met: at or below '+fmt(rule.height)+' m, steady or falling for '+rule.hours+'h.':'Watching this station while the app is open.';
+ $('alertStatus').style.color=met?'var(--good)':'';
+}
+function resetPersonalTools(){
+ $('clarityStatus').textContent='';showClarity();
+ $('seasonStatus').textContent='';$('compareSeason').disabled=false;
+ const rule=getTool('alert');
+ alertForm.elements.height.value=rule?.height??.3;
+ alertForm.elements.hours.value=rule?.hours??12;
+ updatePersonalAlert([]);
+}
+alertForm.onsubmit=e=>{
+ e.preventDefault();
+ const height=alertForm.elements.height.valueAsNumber,hours=alertForm.elements.hours.valueAsNumber;
+ if(!currentStation||!Number.isFinite(height)||height<0||!Number.isInteger(hours)||hours<1||hours>48)return;
+ if(saveTool('alert',{height,hours}))updatePersonalAlert();
+ else $('alertStatus').textContent='Could not save on this device.';
+};
+$('clearAlert').onclick=()=>{
+ if(saveTool('alert',null))updatePersonalAlert();
+};
+let checkingAlert=false;
+setInterval(async()=>{
+ const station=currentStation,seq=loadSeq;
+ if(document.hidden||!station||!getTool('alert')||checkingAlert)return;
+ checkingAlert=true;
+ try{
+  const result=await fetchStationLevels(station);
+  if(seq===loadSeq)updatePersonalAlert(result.data);
+ }catch(e){if(seq===loadSeq)updatePersonalAlert([]);}
+ finally{checkingAlert=false;}
+},15*60*1000);
 loadCatalogue();
 </script>
 </body>
