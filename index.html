@@ -12,6 +12,13 @@
 <style>
 #levelChart{touch-action:pan-y;cursor:grab}
 #levelChart.chartZoomed{cursor:grabbing}
+.chartTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chartTools[hidden]{display:none}
+.chartTools button{box-shadow:none;min-width:40px;justify-content:center;padding:7px 10px}
+.chartTools button:disabled{opacity:.45;cursor:default}
+.chartReading{min-height:1.5em;color:var(--text);font-weight:750;font-variant-numeric:tabular-nums;margin-top:5px}
+#levelChart.chartInspecting{cursor:crosshair}
+.chartControls{flex-wrap:wrap}
 .tabs button[hidden]{display:none}.resetZoom{background:rgba(255,202,40,.16)!important;color:#ffe078}
 .riseForecast .val{font-size:1.35rem}.riseMeta{display:flex;justify-content:space-between;gap:10px;margin-top:5px;color:var(--muted);font-size:.82rem;font-weight:800}.riseReason{margin-top:6px;color:var(--muted);font-size:.78rem;line-height:1.35}.confidence{font-weight:950}.confidence.high{color:var(--good)}.confidence.medium{color:var(--ok)}.confidence.low{color:var(--warn)}
 @media(max-width:480px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs .resetZoom{grid-column:1/-1}}
@@ -32,7 +39,7 @@
 <div class="grid">
 <section class="card river"><div class="kicker">River level</div><div class="metric" id="level">-- <small>m</small></div><div id="trendPill" class="pill">Trend</div><div class="miniGrid"><div class="mini"><div class="lab">3h change</div><div class="val" id="change3">--</div></div><div class="mini"><div class="lab">6h change</div><div class="val" id="change6">--</div></div><div class="mini"><div class="lab">12h change</div><div class="val" id="change12">--</div></div><div class="mini"><div class="lab">24h change</div><div class="val" id="change24">--</div></div></div><p class="footer" id="levelStatus">Select a station to load SEPA levels.</p></section>
 <section class="card pressure"><div class="kicker">Current weather</div><div class="metric" id="currentWeather">--</div><div class="miniGrid"><div class="mini"><div class="lab">Pressure</div><div class="val splitVal"><span id="pressure">--</span><span id="pressureTrend">--</span></div></div><div class="mini"><div class="lab">Air temp</div><div class="val splitVal"><span id="temp">--</span><span id="tempTrend">--</span></div></div><div class="mini weatherWide"><div class="lab">Wind</div><div class="val splitVal"><span id="wind">--</span><span id="windDir">--</span></div></div></div></section>
-<section class="card chartCard"><div class="chartControls"><div><div class="kicker">Water level graph</div><div class="muted" id="chartLabel">Last 5 days</div></div><div class="tabs"><button id="btn5" class="active">5 days</button><button id="btn31">1 month</button><button id="btn3m">3 months</button><button id="btn12m">12 months</button><button id="resetZoom" class="resetZoom" hidden>Reset zoom</button></div></div><canvas id="levelChart" width="900" height="330" aria-label="Interactive river level graph. Pinch to zoom and drag left or right to inspect readings."></canvas></section>
+<section class="card chartCard"><div class="chartControls"><div><div class="kicker">Water level graph</div><div class="muted" id="chartLabel">Last 5 days</div></div><div class="tabs"><button id="btn5" class="active">5 days</button><button id="btn31">1 month</button><button id="btn3m">3 months</button><button id="btn12m">12 months</button><button id="resetZoom" class="resetZoom" hidden>Reset zoom</button></div></div><canvas id="levelChart" width="900" height="330" aria-label="Interactive river level graph. River level history."></canvas><div id="chartReading" class="chartReading" aria-live="off"></div><div id="chartTools" class="chartTools" hidden><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zoomReset" aria-label="Reset zoom" title="Reset zoom">↺</button></div></section>
 <section class="card weather"><div class="kicker" id="weatherTitle">Selected river catchment</div><div class="metric" id="rain24">-- <small>mm</small></div><div class="muted">Estimated rainfall next 24h</div><div class="miniGrid"><div class="mini"><div class="lab">Next 48h estimated rainfall</div><div class="val" id="rain48">--</div></div><div class="mini"><div class="lab">River level impact</div><div class="val" id="rainImpact">--</div></div><div class="mini weatherWide riseForecast"><div class="lab">Expected river rise</div><div class="val" id="expectedRise">Prediction unavailable</div><div class="riseMeta"><span id="riseTiming">--</span><span id="riseConfidence" class="confidence low">Low confidence</span></div><div class="riseReason" id="riseReason">Waiting for river and rainfall data.</div></div><div class="mini"><div class="lab">Weather point</div><div class="val" id="weatherPoint">--</div></div></div></section>
 <section class="card full speciesCard troutCard" id="troutCard"><div class="speciesHead"><div class="speciesTitle"><div class="fishMark troutIcon" aria-hidden="true"><svg viewBox="0 0 92 48"><path d="M8 25 C20 9 48 8 70 23 L86 14 L80 25 L86 36 L70 27 C47 43 20 41 8 25Z"/><path d="M34 13 L46 4 L43 16"/><path d="M34 37 L46 44 L43 32"/><circle cx="18" cy="23" r="2.5"/><circle cx="35" cy="21" r="1.6"/><circle cx="45" cy="18" r="1.4"/><circle cx="54" cy="24" r="1.5"/><path d="M20 30 C34 35 51 34 65 27"/></svg></div><div><div class="kicker">Trout &amp; Grayling</div><p id="troutSummary">Best in stable, clear conditions.</p></div></div><div class="speciesScore"><b id="troutScore">--</b><span>/100</span><em id="troutStatus">--</em></div></div>
 <div class="methodWrap"><table class="methodTable speciesTable">
@@ -58,7 +65,7 @@
 </section>
 
 </div>
-<footer class="credits">RiverWatch Scotland v0.26. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
+<footer class="credits">RiverWatch Scotland v0.27. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
 </div>
 <script>
 const SEPA_PROXY='https://riverwatch-sepa-proxy.colinhotrod.workers.dev';
@@ -363,25 +370,51 @@ function renderMethods(a,prediction){
 }
 window.RiverWatchLogic={predictRiverRise,scoreTrout,scoreSalmon,methodScore,clarityRank,troutSettled};
 const chartView={zoom:1,start:0},chartPointers=new Map();let chartGesture=null;
+let cursorX=null,holdTimer=null,inspectionPointer=null;
+const holdDelay=450,moveTolerance=8;
+const dateReading=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London',timeZoneName:'short'});
+function nearestReading(data,time){
+ let lo=0,hi=data.length-1;
+ while(lo<hi){
+  const mid=(lo+hi)>>1;
+  if(+data[mid].t<time)lo=mid+1;
+  else hi=mid;
+ }
+ return lo>0&&time-data[lo-1].t<=data[lo].t-time?data[lo-1]:data[lo];
+}
 function activeChartData(){return historyRanges[currentPeriod]?chartHistory:currentPeriod==='5d'?riverData:monthData}
 function clampChartStart(start,zoom=chartView.zoom){return Math.max(0,Math.min(1-1/zoom,start))}
 function updateChartLabel(){
  const base=historyRanges[currentPeriod]?.label||(currentPeriod==='5d'?'Last 5 days':'Last month');
  $('chartLabel').textContent=chartStatusText(base);
  $('resetZoom').hidden=chartView.zoom<=1.01;
+ $('zoomIn').disabled=chartView.zoom>=buttonZoomLimit();
+ $('zoomOut').disabled=$('zoomReset').disabled=chartView.zoom<=1.01;
 }
 function chartStatusText(base){return historyStatus||(chartView.zoom>1.01?base+' - '+chartView.zoom.toFixed(1)+'x zoom':base)}
-function resetChartZoom(redraw=true){chartView.zoom=1;chartView.start=0;updateChartLabel();if(redraw)drawChart(activeChartData())}
+function resetChartZoom(redraw=true){cursorX=null;chartView.zoom=1;chartView.start=0;updateChartLabel();if(redraw)drawChart(activeChartData())}
 function chartDateLabel(ms,isLast){const d=new Date(ms),now=new Date();if(chartView.zoom>1.01)return `${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})} ${String(d.getHours()).padStart(2,'0')}h`;if(isLast&&d.toDateString()===now.toDateString())return 'Today';return currentPeriod==='5d'?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
 function drawChart(data){
  const c=$('levelChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);updateChartLabel();
+ $('chartReading').textContent='';
  if(!data.length){ctx.fillStyle='#d6e3f5';ctx.font='700 15px system-ui';ctx.fillText('No data',20,30);return;}
- const left=88,right=18,top=30,bottom=76,plotW=w-left-right,plotH=h-top-bottom,allX=data.map(p=>p.t.getTime()),fullMin=Math.min(...allX),fullMax=Math.max(...allX),fullSpan=fullMax-fullMin||1,minX=fullMin+fullSpan*chartView.start,maxX=minX+fullSpan/chartView.zoom;
+ const left=88,right=18,top=30,bottom=76,plotW=w-left-right,plotH=h-top-bottom,fullMin=+data[0].t,fullMax=+data[data.length-1].t,fullSpan=fullMax-fullMin||1,minX=fullMin+fullSpan*chartView.start,maxX=minX+fullSpan/chartView.zoom;
  let visible=data.filter(p=>p.t.getTime()>=minX&&p.t.getTime()<=maxX);if(!visible.length)visible=data.slice(-1);const ys=visible.map(p=>p.v),minY=Math.min(...ys),maxY=Math.max(...ys),pad=Math.max((maxY-minY)*.15,.005),y0=Math.max(0,minY-pad),y1=maxY+pad,xOf=t=>left+(t-minX)/(maxX-minX||1)*plotW,yOf=v=>top+plotH-(v-y0)/(y1-y0||1)*plotH;
  const maxPoints=Math.max(300,Math.round(plotW*2)),bucketSize=Math.max(1,Math.ceil(visible.length/maxPoints));let lineData=visible;if(bucketSize>1){lineData=[];for(let i=0;i<visible.length;i+=bucketSize){const bucket=visible.slice(i,i+bucketSize),low=bucket.reduce((a,p)=>p.v<a.v?p:a,bucket[0]),high=bucket.reduce((a,p)=>p.v>a.v?p:a,bucket[0]);if(low.t<=high.t){lineData.push(low);if(high!==low)lineData.push(high)}else{lineData.push(high);if(high!==low)lineData.push(low)}}}
  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1;ctx.font='700 27px system-ui';ctx.fillStyle='#e4edfa';ctx.textAlign='left';ctx.textBaseline='middle';for(let i=0;i<5;i++){const y=top+plotH*i/4,level=y1-(y1-y0)*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(`${fmt(level)} m`,5,y);}
  const ticks=chartView.zoom>1.01?4:(currentPeriod==='5d'?6:5);ctx.font='700 28px system-ui';ctx.textBaseline='top';for(let i=0;i<ticks;i++){const ms=minX+(maxX-minX)*i/(ticks-1),x=xOf(ms);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(x,top+plotH);ctx.lineTo(x,top+plotH+8);ctx.stroke();ctx.fillStyle='#e4edfa';ctx.textAlign=i===0?'left':i===ticks-1?'right':'center';ctx.fillText(chartDateLabel(ms,i===ticks-1),x,top+plotH+14);}
  ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,plotH);ctx.clip();ctx.strokeStyle='#55b7ff';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();let started=false;lineData.forEach(p=>{const x=xOf(p.t.getTime()),y=yOf(p.v);started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;});ctx.stroke();ctx.restore();
+ if(cursorX!==null){
+  const canvasX=(cursorX-c.getBoundingClientRect().left)*w/c.getBoundingClientRect().width;
+  const fraction=Math.max(0,Math.min(1,(canvasX-left)/plotW));
+  const reading=nearestReading(visible,minX+fraction*(maxX-minX));
+  if(+reading.t<minX||+reading.t>maxX)return;
+  const x=xOf(+reading.t),y=yOf(reading.v);
+  ctx.strokeStyle='#eef5ff';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+plotH);ctx.stroke();
+  ctx.fillStyle='#eef5ff';ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI);ctx.fill();
+  $('chartReading').textContent=dateReading.format(reading.t)+' | '+fmt(reading.v)+' m';
+ }
 }
 const chartTabs={btn5:'5d',btn31:'31d',btn3m:'3m',btn12m:'12m'};
 const historyRanges={'3m':{period:'P90D',label:'Last 3 months'},'12m':{period:'P365D',label:'Last 12 months'}};
@@ -414,7 +447,86 @@ async function loadChartHistory(range,forceRefresh=false){
 }
 function chartFraction(clientX){const r=$('levelChart').getBoundingClientRect();return Math.max(0,Math.min(1,(clientX-r.left)/r.width))}
 function beginChartGesture(){const points=[...chartPointers.values()];if(points.length>=2){const a=points[0],b=points[1],mid=(a.x+b.x)/2;chartGesture={type:'pinch',distance:Math.hypot(a.x-b.x,a.y-b.y)||1,zoom:chartView.zoom,start:chartView.start,anchor:chartView.start+chartFraction(mid)/chartView.zoom};}else if(points.length===1)chartGesture={type:'pan',x:points[0].x,zoom:chartView.zoom,start:chartView.start};}
-const chart=$('levelChart');chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});chart.classList.add('chartZoomed');beginChartGesture()};chart.onpointermove=e=>{if(!chartPointers.has(e.pointerId))return;chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const points=[...chartPointers.values()];if(points.length>=2){if(!chartGesture||chartGesture.type!=='pinch')beginChartGesture();const a=points[0],b=points[1],zoom=Math.max(1,Math.min(12,chartGesture.zoom*Math.hypot(a.x-b.x,a.y-b.y)/chartGesture.distance)),mid=(a.x+b.x)/2;chartView.zoom=zoom;chartView.start=clampChartStart(chartGesture.anchor-chartFraction(mid)/zoom,zoom);drawChart(activeChartData());}else if(points.length===1&&chartGesture?.type==='pan'&&chartView.zoom>1){const width=chart.getBoundingClientRect().width||1;chartView.start=clampChartStart(chartGesture.start-(points[0].x-chartGesture.x)/width/chartGesture.zoom);drawChart(activeChartData());}};function endChartPointer(e){chartPointers.delete(e.pointerId);if(!chartPointers.size){chartGesture=null;chart.classList.remove('chartZoomed')}else beginChartGesture()}chart.onpointerup=endChartPointer;chart.onpointercancel=endChartPointer;chart.ondblclick=()=>resetChartZoom();chart.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const oldZoom=chartView.zoom,zoom=Math.max(1,Math.min(12,oldZoom*(e.deltaY<0?1.25:.8))),anchor=chartView.start+chartFraction(e.clientX)/oldZoom;chartView.zoom=zoom;chartView.start=clampChartStart(anchor-chartFraction(e.clientX)/zoom,zoom);drawChart(activeChartData())},{passive:false});
+const chart=$('levelChart');
+$('chartTools').hidden=location.protocol==='file:'&&location.pathname.startsWith('/android_asset/');
+function buttonZoomLimit(){return currentPeriod==='12m'?128:12}
+function zoomChart(factor,position=.5){
+ if(!activeChartData().length)return;
+ const oldZoom=chartView.zoom;
+ const zoom=Math.max(1,Math.min(buttonZoomLimit(),oldZoom*factor));
+ const anchor=chartView.start+position/oldZoom;
+ chartView.zoom=zoom;
+ chartView.start=clampChartStart(anchor-position/zoom,zoom);
+ cursorX=null;
+ drawChart(activeChartData());
+}
+function cancelHold(){clearTimeout(holdTimer);holdTimer=null}
+function stopInspection(){
+ inspectionPointer=null;cursorX=null;
+ chart.classList.remove('chartInspecting');
+}
+chart.onpointerdown=e=>{
+ if(e.button!==0)return;
+ cancelHold();
+ chart.setPointerCapture(e.pointerId);
+ chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ chart.classList.add('chartZoomed');
+ beginChartGesture();
+ if(chartPointers.size>1){stopInspection();drawChart(activeChartData());return;}
+ if(e.pointerType==='mouse')return;
+ const id=e.pointerId;
+ holdTimer=setTimeout(()=>{
+  if(chartPointers.size!==1||!chartPointers.has(id)||!activeChartData().length)return;
+  inspectionPointer=id;
+  cursorX=chartPointers.get(id).x;
+  chart.classList.add('chartInspecting');
+  drawChart(activeChartData());
+ },holdDelay);
+};
+chart.onpointermove=e=>{
+ if(!chartPointers.has(e.pointerId)){
+  if(e.pointerType==='mouse'&&activeChartData().length){cursorX=e.clientX;drawChart(activeChartData());}
+  return;
+ }
+ const prior=chartPointers.get(e.pointerId);
+ const origin=prior.origin||prior;
+ chartPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,origin});
+ if(Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>moveTolerance)cancelHold();
+ if(inspectionPointer===e.pointerId){cursorX=e.clientX;drawChart(activeChartData());return;}
+ const points=[...chartPointers.values()];
+ if(points.length>=2){
+  const [a,b]=points,mid=(a.x+b.x)/2;
+  const limit=Math.max(12,chartGesture.zoom);
+  const zoom=Math.max(1,Math.min(limit,chartGesture.zoom*Math.hypot(a.x-b.x,a.y-b.y)/chartGesture.distance));
+  chartView.zoom=zoom;
+  chartView.start=clampChartStart(chartGesture.anchor-chartFraction(mid)/zoom,zoom);
+  cursorX=null;
+ }else if(chartGesture?.type==='pan'&&chartView.zoom>1){
+  const width=chart.getBoundingClientRect().width||1;
+  chartView.start=clampChartStart(chartGesture.start-(e.clientX-chartGesture.x)/width/chartView.zoom);
+  cursorX=null;
+ }else if(e.pointerType==='mouse')cursorX=e.clientX;
+ drawChart(activeChartData());
+};
+function endChartPointer(e){
+ if(!chartPointers.delete(e.pointerId))return;
+ cancelHold();
+ if(inspectionPointer===e.pointerId)stopInspection();
+ if(chartPointers.size)beginChartGesture();
+ else{
+  chartGesture=null;chart.classList.remove('chartZoomed');
+  if(e.pointerType==='mouse'&&e.type==='pointerup')cursorX=e.clientX;
+ }
+ drawChart(activeChartData());
+}
+chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=endChartPointer;
+chart.onpointerleave=()=>{if(!chartPointers.size&&cursorX!==null){stopInspection();drawChart(activeChartData());}};
+chart.oncontextmenu=e=>{if(inspectionPointer!==null||chartPointers.size)e.preventDefault();};
+chart.ondblclick=()=>resetChartZoom();
+chart.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomChart(e.deltaY<0?1.25:.8,chartFraction(e.clientX));},{passive:false});
+$('zoomIn').onclick=()=>zoomChart(2);
+$('zoomOut').onclick=()=>zoomChart(.5);
+$('zoomReset').onclick=()=>resetChartZoom();
 $('refreshBtn').onclick=async()=>{
  const seq=loadSeq;
  await load(true);
