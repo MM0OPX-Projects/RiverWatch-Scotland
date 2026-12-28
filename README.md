@@ -11,7 +11,7 @@ Created by Colin Summers.
 - Shows the latest river level in metres.
 - Calculates 3h, 6h, 12h, and 24h river-level change.
 - Estimates likely water clarity from current level and trend.
-- Shows a 5-day or 31-day river-level graph with clear date and level labels, plus pinch zoom and horizontal panning for closer inspection.
+- Shows 5-day, 1-month, 3-month and 12-month river-level graphs with pinch zoom and horizontal panning. The longer ranges load on demand.
 - Shows weather for the selected river/catchment where a weather point can be resolved.
 - Shows estimated rain for the next 24h and 48h.
 - Estimates an expected river-rise range and timing, with High, Medium, or Low confidence.
@@ -26,11 +26,15 @@ The app is a single-page HTML/JavaScript dashboard wrapped in a simple Android W
 
 At startup it loads a bundled SEPA station catalogue cache containing Scottish river/station names. This means the river list remains available even if SEPA rate-limits the live catalogue API.
 
-When you select a river/station, the app asks a Cloudflare Worker proxy for recent SEPA level readings for that station. The Worker holds the SEPA API key as a Cloudflare secret, requests a short-lived SEPA access token server-side, and returns the SEPA data to the app. The API key is not stored in the public HTML or APK.
+When you select a river/station, the app asks a Cloudflare Worker proxy for recent SEPA level readings for that station. The Worker holds the SEPA API key as a Cloudflare secret, requests a short-lived SEPA access token server-side, and returns the SEPA data to the app. The API key is not stored in the public HTML or APK. The initial request covers one month; the larger three-month history is requested only when its graph tab is opened.
 
 The app then calculates level trend, estimated clarity, expected river rise, and fishing condition scores. Successful station readings are cached locally on the device. A station is reused from the device cache for 15 minutes, reducing repeat API use when switching between stations or reopening the app. Older cached readings can still be shown if SEPA temporarily returns an error or the proxy is unavailable. The Refresh button deliberately requests new data.
 
 The expected-rise estimate combines observed 6h, 12h, and 24h level movement with recent and forecast rainfall. It is displayed as a range rather than an exact figure. Almondell uses a locally calibrated experimental profile plus cached observations from the Harperrig, Gogarbank, and Murray Burn SEPA rainfall gauges. Other stations use a deliberately wider, conservative fallback estimate until sufficient local validation is available.
+
+The v0.26 catalogue provisionally matches 351 of 394 stations to rainfall gauges. Outside Almondell, it uses up to three gauges within 25 km in the same SEPA-named catchment when at least two have recent, near-complete observations. This geographic match does not verify upstream drainage. The other stations use weather and level inputs, and the general model has a maximum of Medium confidence.
+
+In a 31-day screening sample, past rainfall alone missed the upper bound on 5 of 7 rises of at least 10 cm at Almondell, 8 of 9 at Norham and 7 of 8 at Aberlour. Ballathie had no usable paired days under the coverage rule used in the sample. This was a rainfall-only screen, not a validation of the full forecast or its accuracy across Scotland.
 
 Confidence is shown as High, Medium, or Low. High confidence requires fresh, agreeing level, gauge, and forecast signals at Almondell. Missing or conflicting inputs reduce confidence. If the available data cannot support an estimate, the app displays `Prediction unavailable`.
 
@@ -59,7 +63,7 @@ Expected-rise and fishing recommendations are experimental estimates based on st
 ## Files
 
 - `index.html` - browser-based HTML version of RiverWatch Scotland.
-- `apk/RiverWatch-Scotland-v0.24-debug.apk` - current Android debug APK build (Android 6 or newer).
+- `apk/RiverWatch-Scotland-v0.26-debug.apk` - current Android debug APK build (Android 6 or newer).
 - `docs/WEATHER_ACCURACY_AUDIT.md` - rainfall and Almondell prediction audit notes.
 - Older APK builds are kept in `apk/` for reference.
 
@@ -67,7 +71,7 @@ Expected-rise and fishing recommendations are experimental estimates based on st
 
 This APK is not Play Store verified. Android will warn you because it is a manually installed debug APK.
 
-1. Download `apk/RiverWatch-Scotland-v0.24-debug.apk` from this repository.
+1. Download `apk/RiverWatch-Scotland-v0.26-debug.apk` from this repository.
 2. Open the downloaded APK on your Android device.
 3. If Android blocks the install, choose the option to allow installs from that source, usually your browser or file manager.
 4. Confirm the install.
