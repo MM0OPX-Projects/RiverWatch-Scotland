@@ -12,6 +12,7 @@ Created by Colin Summers.
 - Calculates 3h, 6h, 12h, and 24h river-level change.
 - Estimates likely water clarity from current level and trend.
 - Shows 5-day, 1-month, 3-month and 12-month river-level graphs with pinch zoom and horizontal panning. The longer ranges load on demand.
+- Shows expandable season details on both fishing cards for every listed station. The Scottish inland brown-trout baseline and verified salmon and sea-trout district dates are displayed separately from permit conditions. The initial district mapping covers 244 of 394 stations. Grayling rules and unmatched local seasons need confirmation with the permit provider.
 - The HTML graph has zoom buttons and shows the nearest reading on mouse hover. On a touchscreen, touch the graph and slide horizontally to see the recorded time and height.
 - Shows weather for the selected river/catchment where a weather point can be resolved.
 - Shows estimated rain for the next 24h and 48h.
@@ -64,7 +65,7 @@ Expected-rise and fishing recommendations are experimental estimates based on st
 ## Files
 
 - `index.html` - browser-based HTML version of RiverWatch Scotland.
-- `apk/RiverWatch-Scotland-v0.29-debug.apk` - current Android debug APK build (Android 6 or newer).
+- `apk/RiverWatch-Scotland-v0.30-debug.apk` - current Android debug APK build (Android 6 or newer).
 - `docs/WEATHER_ACCURACY_AUDIT.md` - rainfall and Almondell prediction audit notes.
 - Older APK builds are kept in `apk/` for reference.
 
@@ -72,7 +73,7 @@ Expected-rise and fishing recommendations are experimental estimates based on st
 
 This APK is not Play Store verified. Android will warn you because it is a manually installed debug APK.
 
-1. Download `apk/RiverWatch-Scotland-v0.29-debug.apk` from this repository.
+1. Download `apk/RiverWatch-Scotland-v0.30-debug.apk` from this repository.
 2. Open the downloaded APK on your Android device.
 3. If Android blocks the install, choose the option to allow installs from that source, usually your browser or file manager.
 4. Confirm the install.

@@ -19,6 +19,7 @@
 .chartReading{min-height:1.5em;color:var(--text);font-weight:750;font-variant-numeric:tabular-nums;margin-top:5px}
 #levelChart.chartInspecting{cursor:crosshair}
 .chartControls{flex-wrap:wrap}
+.seasonInfo{display:block;color:var(--muted);font-size:.83rem;line-height:1.4;margin-top:6px}.seasonInfo summary{cursor:pointer;overflow-wrap:anywhere}.seasonInfo p{margin:6px 0}.seasonInfo a{color:#bad4ef}
 .stationTools{grid-column:1/-1}.stationTools summary{cursor:pointer;font-weight:800}
 .stationTools form{display:grid;gap:8px;max-width:360px}.stationTools button{margin:4px;box-shadow:none}
 .stationTools li{margin-bottom:5px}
@@ -44,7 +45,7 @@
 <section class="card pressure"><div class="kicker">Current weather</div><div class="metric" id="currentWeather">--</div><div class="miniGrid"><div class="mini"><div class="lab">Pressure</div><div class="val splitVal"><span id="pressure">--</span><span id="pressureTrend">--</span></div></div><div class="mini"><div class="lab">Air temp</div><div class="val splitVal"><span id="temp">--</span><span id="tempTrend">--</span></div></div><div class="mini weatherWide"><div class="lab">Wind</div><div class="val splitVal"><span id="wind">--</span><span id="windDir">--</span></div></div></div></section>
 <section class="card chartCard"><div class="chartControls"><div><div class="kicker">Water level graph</div><div class="muted" id="chartLabel">Last 5 days</div></div><div class="tabs"><button id="btn5" class="active">5 days</button><button id="btn31">1 month</button><button id="btn3m">3 months</button><button id="btn12m">12 months</button><button id="resetZoom" class="resetZoom" hidden>Reset zoom</button></div></div><canvas id="levelChart" width="900" height="330" aria-label="Interactive river level graph. River level history."></canvas><div id="chartReading" class="chartReading" aria-live="off"></div><div id="chartTools" class="chartTools" hidden><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zoomReset" aria-label="Reset zoom" title="Reset zoom">↺</button></div></section>
 <section class="card weather"><div class="kicker" id="weatherTitle">Selected river catchment</div><div class="metric" id="rain24">-- <small>mm</small></div><div class="muted">Estimated rainfall next 24h</div><div class="miniGrid"><div class="mini"><div class="lab">Next 48h estimated rainfall</div><div class="val" id="rain48">--</div></div><div class="mini"><div class="lab">River level impact</div><div class="val" id="rainImpact">--</div></div><div class="mini weatherWide riseForecast"><div class="lab">Expected river rise</div><div class="val" id="expectedRise">Prediction unavailable</div><div class="riseMeta"><span id="riseTiming">--</span><span id="riseConfidence" class="confidence low">Low confidence</span></div><div class="riseReason" id="riseReason">Waiting for river and rainfall data.</div></div><div class="mini"><div class="lab">Weather point</div><div class="val" id="weatherPoint">--</div></div></div></section>
-<section class="card full speciesCard troutCard" id="troutCard"><div class="speciesHead"><div class="speciesTitle"><div class="fishMark troutIcon" aria-hidden="true"><svg viewBox="0 0 92 48"><path d="M8 25 C20 9 48 8 70 23 L86 14 L80 25 L86 36 L70 27 C47 43 20 41 8 25Z"/><path d="M34 13 L46 4 L43 16"/><path d="M34 37 L46 44 L43 32"/><circle cx="18" cy="23" r="2.5"/><circle cx="35" cy="21" r="1.6"/><circle cx="45" cy="18" r="1.4"/><circle cx="54" cy="24" r="1.5"/><path d="M20 30 C34 35 51 34 65 27"/></svg></div><div><div class="kicker">Trout &amp; Grayling</div><p id="troutSummary">Best in stable, clear conditions.</p></div></div><div class="speciesScore"><b id="troutScore">--</b><span>/100</span><em id="troutStatus">--</em></div></div>
+<section class="card full speciesCard troutCard" id="troutCard"><div class="speciesHead"><div class="speciesTitle"><div class="fishMark troutIcon" aria-hidden="true"><svg viewBox="0 0 92 48"><path d="M8 25 C20 9 48 8 70 23 L86 14 L80 25 L86 36 L70 27 C47 43 20 41 8 25Z"/><path d="M34 13 L46 4 L43 16"/><path d="M34 37 L46 44 L43 32"/><circle cx="18" cy="23" r="2.5"/><circle cx="35" cy="21" r="1.6"/><circle cx="45" cy="18" r="1.4"/><circle cx="54" cy="24" r="1.5"/><path d="M20 30 C34 35 51 34 65 27"/></svg></div><div><div class="kicker">Trout &amp; Grayling</div><details class="seasonInfo" id="troutSeasons"><summary>Fishing seasons</summary><div></div></details><p id="troutSummary">Best in stable, clear conditions.</p></div></div><div class="speciesScore"><b id="troutScore">--</b><span>/100</span><em id="troutStatus">--</em></div></div>
 <div class="methodWrap"><table class="methodTable speciesTable">
 <thead><tr><th>Method</th><th>Now</th><th>24h</th><th>48h</th><th>Why?</th></tr></thead>
 <tbody>
@@ -55,7 +56,7 @@
 </table></div>
 <p class="footer">Scores out of 100. Based on level, trend, clarity, rainfall and pressure.</p>
 </section>
-<section class="card full speciesCard salmonCard" id="salmonCard"><div class="speciesHead"><div class="speciesTitle"><div class="fishMark salmonIcon" aria-hidden="true"><svg viewBox="0 0 92 48"><path d="M7 24 C23 8 56 11 72 23 L88 12 L82 24 L88 36 L72 25 C56 39 23 40 7 24Z"/><path d="M43 13 C51 10 58 12 64 17"/><path d="M38 35 C50 38 61 34 70 25"/><path d="M50 13 L57 4 L56 16"/><circle cx="18" cy="22" r="2.6"/></svg></div><div><div class="kicker">Salmon &amp; Sea Trout</div><p id="salmonSummary">Best when the river has risen and is now falling.</p></div></div><div class="speciesScore"><b id="salmonScore">--</b><span>/100</span><em id="salmonStatus">--</em></div></div>
+<section class="card full speciesCard salmonCard" id="salmonCard"><div class="speciesHead"><div class="speciesTitle"><div class="fishMark salmonIcon" aria-hidden="true"><svg viewBox="0 0 92 48"><path d="M7 24 C23 8 56 11 72 23 L88 12 L82 24 L88 36 L72 25 C56 39 23 40 7 24Z"/><path d="M43 13 C51 10 58 12 64 17"/><path d="M38 35 C50 38 61 34 70 25"/><path d="M50 13 L57 4 L56 16"/><circle cx="18" cy="22" r="2.6"/></svg></div><div><div class="kicker">Salmon &amp; Sea Trout</div><details class="seasonInfo" id="salmonSeasons"><summary>Fishing seasons</summary><div></div></details><p id="salmonSummary">Best when the river has risen and is now falling.</p></div></div><div class="speciesScore"><b id="salmonScore">--</b><span>/100</span><em id="salmonStatus">--</em></div></div>
 <div class="methodWrap"><table class="methodTable speciesTable">
 <thead><tr><th>Method</th><th>Now</th><th>24h</th><th>48h</th><th>Why?</th></tr></thead>
 <tbody>
@@ -68,7 +69,7 @@
 </section>
 
 </div>
-<footer class="credits">RiverWatch Scotland v0.29. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
+<footer class="credits">RiverWatch Scotland v0.30. Data sources: <a href="https://waterlevels.sepa.org.uk/" target="_blank" rel="noopener">SEPA Water Levels</a>, SEPA Time Series API, SEPA Rainfall and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Created by Colin Summers.<br><br>Legal disclaimer: all river, weather and fishing predictions in this software are estimates only. They are not official advice and should not replace local knowledge, safety checks, regulations, or your own judgement.</footer>
 </div>
 <script>
 const SEPA_PROXY='https://riverwatch-sepa-proxy.colinhotrod.workers.dev';
@@ -231,6 +232,7 @@ function handleRiverSearch(){
   if(target&&target!==currentRiver) selectRiver(target);
 }
 function resetLivePanels(station){
+  renderFishingSeasons(station);
   resetPersonalTools();
   riverData=[]; monthData=[]; chartHistory=[]; weatherData=null; rainfallData=null; currentWeatherTarget=null; currentRisePrediction=null;
   setChartPeriod('5d',false);
@@ -679,6 +681,108 @@ setInterval(async()=>{
  }catch(e){if(seq===loadSeq)updatePersonalAlert([]);}
  finally{checkingAlert=false;}
 },15*60*1000);
+const seasonSource='https://www.legislation.gov.uk/ssi/2014/327';
+const fishingGuidance='https://www.gov.scot/policies/salmon-and-recreational-fisheries/recreational-fishing/';
+const rodSeasons=[
+ ["Forth",201,1031,"Almond (Lothian)|Forth|Teith|Allan Water|Devon|Avon (Forth Valley)|Carron (Forth Valley)|Water of Leith|Esk (Lothian)|North Esk (Lothian)|South Esk (Lothian)|Leven (Fife)|Tyne",331],
+ ["Tay",115,1015,"Tay|Almond (Tayside)|Tummel|Dochart|Tilt|Lyon|Ardle|Ericht|Isla (Tayside)|Garry (Tayside)|Braan",331],
+ ["Tay district, River Earn",201,1031,"Earn|Ruchill Water",331],
+ ["Tay district, River Eden",205,1031,"Eden (Fife)",331],
+ ["Spey",211,930,"Spey|Avon (Spey)|Livet|Dulnain|Feshie|Tromie",331],
+ ["River Tweed",201,1130,"Tweed|Teviot|Ettrick Water|Yarrow Water|Whiteadder Water|Blackadder Water|Gala Water|Leader Water|Leet Water|Jed Water|Ale Water|Eddleston Water|Leithen Water|Manor Water|Slitrig|Tima Water",331],
+ ["Annan",225,1115,"Annan|Evan Water|Kinnel Water",331],
+ ["Clyde and Leven",211,1031,"Clyde|Leven (Loch Lomond)|Loch Lomond|Endrick Water|Kelvin|Gryfe|White Cart Water|Black Cart Water|North Calder Water|Rotten Calder Water",331],
+ ["North and South Esk",216,1031,"North Esk (Tayside)|South Esk (Angus)|West Water|Water of Mark|Prosen Water",430],
+ ["Ayr",211,1031,"Ayr|Lugar Water",331],
+ ["Beauly",211,1015,"Beauly|Farrar",331],
+ ["Bladenoch",211,1031,"Bladnoch",331],
+ ["Brora",201,1015,"Brora",331],
+ ["Wick",211,1031,"Wick",331],
+ ["Alness and Alt Graad",211,1031,"Alness",331],
+ ["Conon and Balnagown",211,930,"Conon|Meig",331],
+ ["Cree",301,1014,"Cree|Water of Minnoch",331],
+ ["Dee (Kirkcudbright)",211,1031,"Dee (Solway)|Blackwater of Dee",331],
+ ["Dee (Aberdeenshire)",201,1015,"Dee (Grampian)|Feugh|Gairn|Girnock Burn|Muick|Tarland Burn",331],
+ ["Deveron",211,1031,"Deveron|Isla (Deveron)|Allt Deveron|Bogie",331],
+ ["Don",211,1031,"Don|Urie",331],
+ ["Doon",211,1031,"Doon",331],
+ ["Bervie",225,1031,"Bervie",430],
+ ["Findhorn",211,930,"Findhorn|Divie",331],
+ ["Girvan",225,1031,"Water of Girvan",331],
+ ["Helmsdale",111,930,"Helmsdale",331],
+ ["Irvine",225,1115,"Irvine|Annick Water|Kilmarnock Water",331],
+ ["Garnock",225,1031,"Garnock",331],
+ ["Kyle of Sutherland",111,930,"Oykel|Cassley|Shin|Carron (Sutherland)",331],
+ ["Lossie",225,1031,"Lossie",331],
+ ["Luce",225,1031,"Water of Luce",331],
+ ["Nairn",211,1007,"Nairn|Unnamed trib of Nairn",331],
+ ["Ness",115,1015,"Ness|Loch Ness|Loch Oich|Moriston|Enrick|Garry (Ness)",331],
+ ["Nith",225,1130,"Nith|Cluden Water",331],
+ ["Dionard",211,1031,"Dionard",331],
+ ["Laxford",211,1031,"Laxford",331],
+ ["Inver",211,1031,"Inver",331],
+ ["Halladale",112,930,"Halladale",331],
+ ["Naver and Borgie",112,930,"Naver|Borgie|Loch Naver",331],
+ ["Strathy",112,930,"Strathy",331],
+ ["Stinchar",225,1031,"Stinchar",331],
+ ["Ugie",210,1031,"Ugie",331],
+ ["Urr",225,1130,"Urr Water",331],
+ ["Ythan",211,1031,"Ythan",331]
+];
+const seasonsByRiver=new Map(rodSeasons.flatMap(rule=>rule[3].split('|').map(river=>[river,rule])));
+const seasonClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',month:'numeric',day:'numeric'});
+function seasonStatus(start,end,day){return day>=start&&day<=end?'In season':'Out of season';}
+function seasonDate(value){
+ return value%100+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor(value/100)-1];
+}
+function writeSeasonDetails(id,summary,lines,links){
+ const details=$(id);
+ details.querySelector('summary').textContent=summary;
+ const body=details.querySelector('div');
+ body.replaceChildren();
+ for(const line of lines){
+  const paragraph=document.createElement('p');
+  paragraph.textContent=line;
+  body.append(paragraph);
+ }
+ for(const [label,url] of links){
+  const paragraph=document.createElement('p'),link=document.createElement('a');
+  link.textContent=label;link.href=url;link.target='_blank';link.rel='noopener';
+  paragraph.append(link);body.append(paragraph);
+ }
+}
+function renderFishingSeasons(station,now=new Date()){
+ const parts=Object.fromEntries(seasonClock.formatToParts(now).map(({type,value})=>[type,value]));
+ const day=Number(parts.month)*100+Number(parts.day);
+ const note='Check the permit for your stretch and any current local closures before fishing. Dates checked 29 Dec 2026.';
+ const local=station?.river==='Almond (Lothian)'?[['River Almond permits and local rules','https://www.westlothian.gov.uk/article/34234/Fishing-on-the-River-Almond']]:[];
+ const trout=seasonStatus(315,1006,day);
+ writeSeasonDetails('troutSeasons','Brown trout: '+trout+' | Grayling: Check local permit',
+  ['Brown trout: Scottish inland season 15 Mar to 6 Oct inclusive.','Grayling: local availability and permit rules unverified.',note],
+  [['Scottish trout close-time legislation','https://www.legislation.gov.uk/asp/2003/15/section/17'],...local,['Scottish fishing and permit guidance',fishingGuidance]]);
+ const rule=seasonsByRiver.get(station?.river);
+ if(!rule){
+  writeSeasonDetails('salmonSeasons','Salmon & sea trout: Season unverified',
+   ['Check dates and restrictions with the local fishery board or permit provider.',note],[...local,['Scottish fishing and permit guidance',fishingGuidance]]);
+  return;
+ }
+ const [district,start,end,,releaseEnd]=rule;
+ const inSeason=seasonStatus(start,end,day);
+ const status=inSeason==='In season'?'In season (district dates)':inSeason;
+ const rules=[district+' rod season: '+seasonDate(start)+' to '+seasonDate(end)+' inclusive.',
+  'Spring catch and release applies through '+seasonDate(releaseEnd)+'. Check current river conservation and permit rules for the rest of the season.'];
+ if(district==='River Tweed')rules.push('Artificial fly only from 1 Feb to 31 Mar and 15 Sep to 30 Nov.');
+ if(district==='Dee (Aberdeenshire)'){
+  rules.push('The Dee board publishes stretch-specific dates and catch-and-release rules.');
+  local.push(['Dee District Salmon Fishery Board rules','https://riverdee.org.uk/dee-conservation-code/']);
+ }
+ rules.push(note);
+ const release=inSeason==='In season'&&day<=releaseEnd?' · Catch and release':'';
+ writeSeasonDetails('salmonSeasons','Salmon & sea trout: '+status+release,rules,
+  [['Rod season legislation',district==='River Tweed'?'https://www.legislation.gov.uk/ssi/2007/19/body':seasonSource],...local,['Scottish fishing and permit guidance',fishingGuidance]]);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentStation)renderFishingSeasons(currentStation);});
+setInterval(()=>{if(!document.hidden&&currentStation)renderFishingSeasons(currentStation);},60000);
 loadCatalogue();
 </script>
 </body>
